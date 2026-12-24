@@ -1,0 +1,18 @@
+services:
+  mop-tracker:
+    build: .
+    container_name: mop-tracker
+    ports:
+      - "8000:8000"
+    environment:
+      MOP_DATABASE_PATH: /app/data/mop_tracker.db
+      MOP_USERS_DATABASE_PATH: /app/data/users.db
+      MOP_LOG_LEVEL: INFO
+      MOP_SECRET_KEY: ${MOP_SECRET_KEY:-change-me-in-prod}
+      MOP_ADMIN_USERNAME: ${MOP_ADMIN_USERNAME:-admin}
+      # If unset, a random admin password is generated and printed in the
+      # container log on first boot: docker compose logs mop-tracker
+      MOP_ADMIN_PASSWORD: ${MOP_ADMIN_PASSWORD:-test123}
+    volumes:
+      - ./data:/app/data
+    restart: unless-stopped

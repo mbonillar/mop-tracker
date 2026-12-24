@@ -1,0 +1,16 @@
+{% if result.is_valid %}
+<div class="parse-summary">
+  <strong>CSV imported:</strong> {{ result.imported }} event(s) added.
+</div>
+{% else %}
+<div class="parse-summary warn">
+  <strong>CSV rejected — nothing was imported.</strong>
+  Fix the {{ result.errors | length }} problem(s) below and upload again.
+  <ul class="csv-errors">
+    {% for err in shown_errors %}<li>{{ err }}</li>{% endfor %}
+  </ul>
+  {% if hidden_errors %}
+  <span class="muted">…and {{ hidden_errors }} more error(s) not shown.</span>
+  {% endif %}
+</div>
+{% endif %}

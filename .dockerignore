@@ -1,0 +1,13 @@
+.git
+.idea
+.claude
+__pycache__
+*.pyc
+.env
+.venv
+venv
+tests/
+docs/
+data/
+*.xlsx
+.DS_Store

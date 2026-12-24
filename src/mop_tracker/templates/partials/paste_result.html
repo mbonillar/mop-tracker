@@ -1,0 +1,14 @@
+<div class="parse-summary {{ 'warn' if not result.events }}">
+  <strong>Parsed note for {{ result.note_date }}:</strong>
+  {{ result.counts.submitted }} submitted,
+  {{ result.counts.passed }} passed,
+  {{ result.counts.failed }} failed.
+  {% if result.skipped_lines %}
+    <span class="muted">({{ result.skipped_lines | length }} lines skipped — clarifications,
+    peer reviews, or lines without a CHG number.)</span>
+  {% endif %}
+  {% if not result.events %}
+    <div class="flash-error">No CHG events found — check the section headers
+    (Submitted: / Passed: / Failed:).</div>
+  {% endif %}
+</div>

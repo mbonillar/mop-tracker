@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}Corrections — MOP Tracker{% endblock %}
+{% block content %}
+<div class="panel">
+  <h2>Add correction</h2>
+  <form class="stack" hx-post="{{ url_for('corrections.add_correction') }}"
+        hx-target="#corrections-table" hx-swap="innerHTML">
+    <div class="row">
+      <input type="text" name="chg" placeholder="CHG012345678" required>
+      <input type="text" name="hostname" placeholder="Hostname">
+      <select name="category">
+        {% for c in categories %}<option value="{{ c }}">{{ c }}</option>{% endfor %}
+      </select>
+    </div>
+    <div class="row">
+      <label>Correction date <input type="date" name="correction_date" value="{{ today }}"></label>
+      <label>Submit date <input type="date" name="submit_date"></label>
+    </div>
+    <input type="text" name="fault_summary" placeholder="Return summary / fault area">
+    <input type="text" name="notes" placeholder="Correction notes">
+    <div class="row"><button type="submit">Add correction</button></div>
+  </form>
+</div>
+
+<div class="panel">
+  <h2>Corrections</h2>
+  <form class="row" hx-get="{{ url_for('corrections.table') }}"
+        hx-target="#corrections-table" hx-swap="innerHTML"
+        hx-trigger="change, keyup delay:400ms from:[name='search']">
+    <select name="category">
+      <option value="">All categories</option>
+      {% for c in categories %}<option value="{{ c }}">{{ c }}</option>{% endfor %}
+    </select>
+    <input type="search" name="search" placeholder="Search CHG or hostname">
+  </form>
+  <div id="corrections-table"
+       hx-get="{{ url_for('corrections.table') }}" hx-trigger="load" hx-swap="innerHTML">
+    <p class="muted">Loading…</p>
+  </div>
+</div>
+{% endblock %}

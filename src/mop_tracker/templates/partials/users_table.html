@@ -1,0 +1,38 @@
+{% if error %}<div class="flash-error">{{ error }}</div>{% endif %}
+{% if message %}<div class="parse-summary">{{ message }}</div>{% endif %}
+<table>
+  <thead>
+    <tr><th>Username</th><th>Role</th><th>Created (UTC)</th><th>Reset password</th><th></th></tr>
+  </thead>
+  <tbody>
+    {% for u in users %}
+    <tr>
+      <td>{{ u.username }}{% if u.id == current_user_id %} <span class="muted">(you)</span>{% endif %}</td>
+      <td><span class="badge {{ 'failed' if u.role == 'admin' else 'submitted' }}">{{ u.role }}</span></td>
+      <td>{{ u.created_at }}</td>
+      <td>
+        {% if u.id != current_user_id %}
+        <form class="reset-form"
+              hx-post="{{ url_for('admin.reset_user_password', user_id=u.id) }}"
+              hx-target="#users-table" hx-swap="innerHTML"
+              hx-confirm="Reset password for '{{ u.username }}'?">
+          <input type="password" name="new_password" placeholder="New password (min 8)"
+                 autocomplete="new-password" required>
+          <button type="submit" class="small">Reset</button>
+        </form>
+        {% else %}
+        <span class="muted">use "Change my password" above</span>
+        {% endif %}
+      </td>
+      <td>
+        {% if u.id != current_user_id %}
+        <button class="danger" title="Delete user"
+                hx-delete="{{ url_for('admin.remove_user', user_id=u.id) }}"
+                hx-target="#users-table" hx-swap="innerHTML"
+                hx-confirm="Delete user '{{ u.username }}'? They will no longer be able to sign in.">✕</button>
+        {% endif %}
+      </td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>

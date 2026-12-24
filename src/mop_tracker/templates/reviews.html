@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+{% block title %}Reviews — MOP Tracker{% endblock %}
+{% block content %}
+<div class="panel">
+  <h2>Paste daily note</h2>
+  <p class="muted">Paste the full raw block (Submitted / Passed / Failed). The parser extracts
+  one record per CHG line; other sections are skipped.</p>
+  <form class="stack" hx-post="{{ url_for('reviews.paste_note') }}"
+        hx-target="#paste-result" hx-swap="innerHTML">
+    <div class="row">
+      <label>Note date <input type="date" name="note_date" value="{{ today }}" required></label>
+    </div>
+    <textarea name="raw_text" placeholder="Submitted:&#10;HOST123 CHG012345678 ...&#10;Passed:&#10;Tech review for CHG012345678 - HOST123 has been marked as Passed.&#10;Failed:&#10;N/A"></textarea>
+    <div class="row"><button type="submit">Parse &amp; save</button></div>
+  </form>
+  <div id="paste-result"></div>
+</div>
+
+<div class="panel">
+  <h2>Import from CSV</h2>
+  <p class="muted">Upload a CSV to add events in batch. The file is fully validated first —
+  if any row has a problem, <strong>nothing</strong> is imported and each issue is listed
+  with its row number.</p>
+  <details class="csv-help">
+    <summary>CSV format requirements</summary>
+    <table class="csv-spec">
+      <thead><tr><th>Column</th><th>Required</th><th>Accepted values</th></tr></thead>
+      <tbody>
+        <tr><td><code>event_date</code></td><td>Yes</td>
+            <td><code>YYYY-MM-DD</code> or <code>MM/DD/YYYY</code></td></tr>
+        <tr><td><code>event_type</code></td><td>Yes</td>
+            <td><code>submitted</code>, <code>passed</code>, or <code>failed</code></td></tr>
+        <tr><td><code>chg</code></td><td>Yes</td>
+            <td><code>CHG</code> + digits, e.g. <code>CHG021423247</code></td></tr>
+        <tr><td><code>hostname</code></td><td>No</td><td>Device name, e.g. <code>L14TTN02</code></td></tr>
+        <tr><td><code>notes</code></td><td>No</td><td>Free text</td></tr>
+      </tbody>
+    </table>
+    <p class="muted">Header row is required; column order doesn't matter; extra columns are
+    ignored; blank lines are skipped; UTF-8 (Excel "CSV UTF-8" export works); max 5,000 rows.
+    <a href="{{ url_for('reviews.csv_template') }}">Download a sample template</a>.</p>
+  </details>
+  <form class="stack" hx-post="{{ url_for('reviews.upload_csv') }}"
+        hx-encoding="multipart/form-data"
+        hx-target="#csv-result" hx-swap="innerHTML">
+    <div class="row">
+      <input type="file" name="csv_file" accept=".csv,text/csv" required>
+      <button type="submit">Validate &amp; import</button>
+    </div>
+  </form>
+  <div id="csv-result"></div>
+</div>
+
+<div class="panel">
+  <h2>Add single event</h2>
+  <form class="stack" hx-post="{{ url_for('reviews.add_event') }}"
+        hx-target="#events-table" hx-swap="innerHTML">
+    <div class="row">
+      <input type="date" name="event_date" value="{{ today }}" required>
+      <select name="event_type" required>
+        <option value="submitted">Submitted</option>
+        <option value="passed">Passed</option>
+        <option value="failed">Failed</option>
+      </select>
+      <input type="text" name="chg" placeholder="CHG012345678" required>
+      <input type="text" name="hostname" placeholder="Hostname (optional)">
+    </div>
+    <input type="text" name="notes" placeholder="Notes (optional)">
+    <div class="row"><button type="submit">Add event</button></div>
+  </form>
+</div>
+
+<div class="panel">
+  <h2>Events</h2>
+  <form class="row" hx-get="{{ url_for('reviews.table') }}"
+        hx-target="#events-table" hx-swap="innerHTML"
+        hx-trigger="change, keyup delay:400ms from:[name='search']">
+    <select name="type">
+      <option value="">All types</option>
+      <option value="submitted">Submitted</option>
+      <option value="passed">Passed</option>
+      <option value="failed">Failed</option>
+    </select>
+    <input type="search" name="search" placeholder="Search CHG or hostname">
+  </form>
+  <div id="events-table"
+       hx-get="{{ url_for('reviews.table') }}" hx-trigger="load" hx-swap="innerHTML">
+    <p class="muted">Loading…</p>
+  </div>
+</div>
+{% endblock %}

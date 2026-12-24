@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}Dashboard — MOP Tracker{% endblock %}
+{% block content %}
+<div class="cards">
+  <div class="card"><div class="value">{{ totals.submitted }}</div><div class="label">Submitted</div></div>
+  <div class="card pass"><div class="value">{{ totals.passed }}</div><div class="label">Passed</div></div>
+  <div class="card fail"><div class="value">{{ totals.failed }}</div><div class="label">Failed</div></div>
+  <div class="card"><div class="value">{{ totals.reviewed }}</div><div class="label">Reviewed</div></div>
+  <div class="card">
+    <div class="value">{{ "%.1f%%"|format(totals.pass_rate * 100) if totals.pass_rate is not none else "—" }}</div>
+    <div class="label">Pass rate</div>
+  </div>
+  <div class="card"><div class="value">{{ totals.corrections }}</div><div class="label">Corrections</div></div>
+</div>
+
+<div class="panel">
+  <div class="period-select">
+    <label for="period">Group by</label>
+    <select id="period" name="period"
+            hx-get="{{ url_for('dashboard.metrics_panel') }}"
+            hx-target="#metrics-panel" hx-swap="innerHTML">
+      <option value="week" {{ "selected" if period == "week" }}>Week</option>
+      <option value="month" {{ "selected" if period == "month" }}>Month</option>
+      <option value="year" {{ "selected" if period == "year" }}>Year</option>
+    </select>
+  </div>
+  <div id="metrics-panel">
+    {% include "partials/metrics_panel.html" %}
+  </div>
+</div>
+{% endblock %}

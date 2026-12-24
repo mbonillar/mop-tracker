@@ -1,0 +1,30 @@
+{% if corrections %}
+<table>
+  <thead>
+    <tr>
+      <th>Correction date</th><th>CHG</th><th>Hostname</th><th>Category</th>
+      <th>Fault summary</th><th>Submit date</th><th></th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for c in corrections %}
+    <tr>
+      <td>{{ c.correction_date or "—" }}</td>
+      <td>{{ c.chg }}</td>
+      <td>{{ c.hostname }}</td>
+      <td>{{ c.category }}</td>
+      <td class="notes" title="{{ c.notes }}">{{ c.fault_summary or c.notes }}</td>
+      <td>{{ c.submit_date or "—" }}</td>
+      <td>
+        <button class="danger" title="Delete"
+                hx-delete="{{ url_for('corrections.delete_correction', correction_id=c.id) }}"
+                hx-target="#corrections-table" hx-swap="innerHTML"
+                hx-confirm="Delete this correction?">✕</button>
+      </td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% else %}
+<p class="muted">No corrections found.</p>
+{% endif %}

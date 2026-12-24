@@ -1,0 +1,43 @@
+<div class="charts">
+  {% for name, alt in [("pass-rate", "Pass rate trend"), ("pass-fail", "Passed vs failed"),
+                       ("fpy", "First pass yield"), ("categories", "Corrections by category")] %}
+  <a href="{{ url_for('charts.chart_page', name=name, period=period) }}" target="mop-chart-view"
+     title="Open expanded view">
+    <img src="{{ url_for('charts.chart_png', name=name, period=period) }}" alt="{{ alt }}">
+  </a>
+  {% endfor %}
+</div>
+<p class="muted chart-hint">Click a chart to open it expanded in the chart-view tab
+(presentation/screenshot view). All charts share one tab.</p>
+
+<h2>Metrics by {{ period }}</h2>
+{% if metrics %}
+<table>
+  <thead>
+    <tr>
+      <th>{{ "Week of" if period == "week" else period | capitalize }}</th>
+      <th>Submitted</th><th>Passed</th><th>Failed</th><th>Reviewed</th>
+      <th>Pass rate</th><th>First reviews</th><th>FPY</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% set fpy_map = {} %}
+    {% for f in fpy %}{% if fpy_map.update({f.period: f}) %}{% endif %}{% endfor %}
+    {% for m in metrics %}
+    {% set f = fpy_map.get(m.period) %}
+    <tr>
+      <td>{{ m.period }}</td>
+      <td>{{ m.submitted }}</td>
+      <td>{{ m.passed }}</td>
+      <td>{{ m.failed }}</td>
+      <td>{{ m.reviewed }}</td>
+      <td>{{ "%.1f%%"|format(m.pass_rate * 100) if m.pass_rate is not none else "—" }}</td>
+      <td>{{ f.first_reviews if f else 0 }}</td>
+      <td>{{ "%.1f%%"|format(f.fpy * 100) if f and f.fpy is not none else "—" }}</td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% else %}
+<p class="muted">No data yet — paste a daily note or add events on the Reviews page.</p>
+{% endif %}

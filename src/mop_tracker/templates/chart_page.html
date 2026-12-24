@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ title }} — MOP Tracker</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body class="chart-page">
+  <div class="chart-toolbar">
+    <a href="{{ url_for('dashboard.index', period=period) }}">&larr; Back to dashboard</a>
+    <form method="get" action="{{ url_for('charts.chart_page', name=name) }}">
+      <label for="period">Group by</label>
+      <select id="period" name="period" onchange="this.form.submit()">
+        {% for p in periods %}
+        <option value="{{ p }}" {{ "selected" if p == period }}>{{ p | capitalize }}</option>
+        {% endfor %}
+      </select>
+    </form>
+    <a class="download" download="{{ name }}-{{ period }}.png"
+       href="{{ url_for('charts.chart_png', name=name, period=period, size='large') }}">
+      Download PNG
+    </a>
+  </div>
+  <div class="chart-stage">
+    <img src="{{ url_for('charts.chart_png', name=name, period=period, size='large') }}"
+         alt="{{ title }}">
+  </div>
+</body>
+</html>

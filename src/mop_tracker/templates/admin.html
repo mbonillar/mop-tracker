@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %}Admin — MOP Tracker{% endblock %}
+{% block content %}
+<div class="panel">
+  <h2>Add user</h2>
+  <p class="muted"><strong>user</strong> accounts can view and edit tracker data.
+  <strong>admin</strong> accounts can only manage users (this page).</p>
+  <form class="stack" hx-post="{{ url_for('admin.add_user') }}"
+        hx-target="#users-table" hx-swap="innerHTML">
+    <div class="row">
+      <input type="text" name="username" placeholder="Username (3-32 chars)"
+             autocomplete="off" required>
+      <input type="password" name="password" placeholder="Password (min 8 chars)"
+             autocomplete="new-password" required>
+      <select name="role">
+        {% for r in roles %}<option value="{{ r }}" {{ "selected" if r == "user" }}>{{ r }}</option>{% endfor %}
+      </select>
+      <button type="submit">Add user</button>
+    </div>
+  </form>
+</div>
+
+<div class="panel">
+  <h2>Change my password</h2>
+  <p class="muted">Rotates the password for <strong>{{ session.user.username }}</strong>
+  (the account you are signed in with). Takes effect at your next sign-in;
+  your current session stays active.</p>
+  <form class="stack" hx-post="{{ url_for('admin.change_own_password') }}"
+        hx-target="#password-result" hx-swap="innerHTML"
+        hx-on::after-request="if (event.detail.successful) this.reset()">
+    <div class="row">
+      <input type="password" name="current_password" placeholder="Current password"
+             autocomplete="current-password" required>
+      <input type="password" name="new_password" placeholder="New password (min 8 chars)"
+             autocomplete="new-password" required>
+      <input type="password" name="confirm_password" placeholder="Confirm new password"
+             autocomplete="new-password" required>
+      <button type="submit">Change password</button>
+    </div>
+  </form>
+  <div id="password-result"></div>
+</div>
+
+<div class="panel">
+  <h2>Users</h2>
+  <div id="users-table"
+       hx-get="{{ url_for('admin.users_table') }}" hx-trigger="load" hx-swap="innerHTML">
+    <p class="muted">Loading…</p>
+  </div>
+</div>
+{% endblock %}
